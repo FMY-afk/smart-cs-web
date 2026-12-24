@@ -75,5 +75,5 @@ CREATE TABLE IF NOT EXISTS operation_log (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO app_user (id, account, name, password, role, department, status)
-VALUES ('u1', '241411040157', '张三', '123456', '超级管理员', '客服中心', '启用')
+VALUES ('u1', '241411040157', '付沐源', '123456', '超级管理员', '客服中心', '启用')
 ON DUPLICATE KEY UPDATE name = VALUES(name), password = VALUES(password);

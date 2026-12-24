@@ -1,5 +1,5 @@
 -- 由前端演示数据生成，使用 MERGE 保证可重复执行
-MERGE INTO app_user (id, account, name, password, role, department, status, created_at) KEY(id) VALUES ('u1', '241411040157', '张三', '123456', '超级管理员', '客服中心', '启用', '2026-09-25 21:47:07');
+MERGE INTO app_user (id, account, name, password, role, department, status, created_at) KEY(id) VALUES ('u1', '241411040157', '付沐源', '123456', '超级管理员', '客服中心', '启用', '2026-09-25 21:47:07');
 MERGE INTO app_user (id, account, name, password, role, department, status, created_at) KEY(id) VALUES ('u2', 'linxiao', '林晓', '123456', '客服主管', '客服中心', '启用', '2026-10-25 21:47:07');
 MERGE INTO app_user (id, account, name, password, role, department, status, created_at) KEY(id) VALUES ('u3', 'zhouyu', '周宇', '123456', '客服专员', '客服中心', '启用', '2026-11-26 21:47:07');
 
@@ -19,7 +19,7 @@ MERGE INTO conversation (id, customer_id, channel, language, status, assignee, u
 MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261224001', '蓝牙耳机断连且退款申请未处理', 'c1', '退款售后', '紧急', '处理中', '林晓', '客户反馈蓝牙耳机频繁断连，退款申请停留审核中，情绪较急，需优先核实订单、退货地址和退款时效。', '2026-12-24 21:27:07', '2026-12-25 21:47:07');
 MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261224002', '订单地址填写错误需要修改', 'c2', '订单修改', '中', '待客户回复', '林晓', '客户提供订单号 A2026121809 和新地址，需要确认是否已出库；未出库则修改地址，已出库则联系快递拦截或改址。', '2026-12-24 21:02:07', '2026-12-26 21:47:07');
 MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261224003', '企业采购发票补开', 'c4', '发票咨询', '中', '待处理', '周宇', '客户需要补开增值税普通发票，需核对抬头、税号、接收邮箱和订单明细。', '2026-12-24 16:57:07', '2026-12-27 21:47:07');
-MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261223014', '海外订单退款状态咨询', 'c5', '退款售后', '中', '处理中', '张三', 'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.', '2026-12-25 21:47:07', '2026-12-25 21:47:07');
+MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261223014', '海外订单退款状态咨询', 'c5', '退款售后', '中', '处理中', '付沐源', 'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.', '2026-12-25 21:47:07', '2026-12-25 21:47:07');
 MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261223009', '智能音箱无法连接 Wi-Fi', 'c6', '产品故障', '低', '已解决', '周宇', '引导恢复网络配置并使用 2.4G Wi-Fi，客户反馈已恢复。', '2026-12-25 21:47:07', '2026-12-26 21:47:07');
 MERGE INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) KEY(id) VALUES ('TK20261222006', '物流长时间未更新', 'c3', '物流查询', '中', '已关闭', '林晓', '快递中转场积压，已联系物流催办，客户收到包裹后关闭工单。', '2026-12-26 21:47:07', '2026-12-24 21:47:07');
 
@@ -33,9 +33,9 @@ MERGE INTO knowledge_article (id, title, category, language, status, tags, conte
 MERGE INTO knowledge_article (id, title, category, language, status, tags, content, views, updated_at) KEY(id) VALUES ('k5', 'How to update the shipping address', '订单修改', 'English', '已发布', '["address","shipping","order"]', 'If the order has not been shipped, support can update the address after verifying the order number. If it has shipped, we will contact the carrier for address correction, but the result depends on the carrier.', 61, '2027-01-01 21:47:07');
 MERGE INTO knowledge_article (id, title, category, language, status, tags, content, views, updated_at) KEY(id) VALUES ('k6', 'Refund timeline for international orders', '退款售后', 'English', '草稿', '["refund","international"]', 'After the returned item passes inspection, the refund is initiated within 1 to 3 business days. The final arrival time depends on the original payment method and issuing bank.', 18, '2026-12-26 21:47:07');
 
-MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l1', '张三', '登录系统', '客服工作台', '2026-12-24 21:35:07');
+MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l1', '付沐源', '登录系统', '客服工作台', '2026-12-24 21:35:07');
 MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l2', '林晓', '创建工单', 'TK20261224001', '2026-12-24 21:27:07');
 MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l3', '林晓', '回复会话', 'Mr. Smith', '2026-12-24 21:11:07');
 MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l4', '周宇', '更新工单状态', 'TK20261223009 → 已解决', '2026-12-24 18:57:07');
-MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l5', '张三', '发布知识文章', '蓝牙耳机频繁断连的排查步骤', '2026-12-25 21:47:07');
+MERGE INTO operation_log (id, operator, action, target, created_at) KEY(id) VALUES ('l5', '付沐源', '发布知识文章', '蓝牙耳机频繁断连的排查步骤', '2026-12-25 21:47:07');
 

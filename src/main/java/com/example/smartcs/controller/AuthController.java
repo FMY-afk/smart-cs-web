@@ -27,7 +27,7 @@ public class AuthController {
 
         return Result.ok(Map.of(
                 "token", UUID.randomUUID().toString().replace("-", ""),
-                "name", "张三",
+                "name", "付沐源",
                 "account", account,
                 "role", "超级管理员"
         ));

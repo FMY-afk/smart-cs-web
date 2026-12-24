@@ -37,10 +37,10 @@ function seedDB(){
   });
   return {
     daily,
-    profile:{name:'张三',account:'241411040157',phone:'138****6621',email:'zhangsan@example.edu.cn'},
+    profile:{name:'付沐源',account:'241411040157',phone:'138****6621',email:'zhangsan@example.edu.cn'},
     settings:{sound:true,autoAssign:true,aiSuggest:true,language:'zh-CN'},
     users:[
-      {id:'u1',name:'张三',account:'241411040157',role:'超级管理员',dept:'客服中心',status:'启用',createdAt:isoDaysOffset(-90)},
+      {id:'u1',name:'付沐源',account:'241411040157',role:'超级管理员',dept:'客服中心',status:'启用',createdAt:isoDaysOffset(-90)},
       {id:'u2',name:'林晓',account:'linxiao',role:'客服主管',dept:'售后一组',status:'启用',createdAt:isoDaysOffset(-60)},
       {id:'u3',name:'周宇',account:'zhouyu',role:'客服专员',dept:'售后二组',status:'启用',createdAt:isoDaysOffset(-28)}
     ],
@@ -96,7 +96,7 @@ function seedDB(){
       {id:'TK20261224001',title:'蓝牙耳机断连且退款申请未处理',customerId:'c1',type:'退款售后',priority:'紧急',status:'处理中',assignee:'林晓',createdAt:isoMinutesAgo(20),due:isoDaysOffset(1),description:'客户反馈蓝牙耳机频繁断连，退款申请停留审核中，情绪较急，需优先核实订单、退货地址和退款时效。'},
       {id:'TK20261224002',title:'订单地址填写错误需要修改',customerId:'c2',type:'订单修改',priority:'中',status:'待客户回复',assignee:'林晓',createdAt:isoMinutesAgo(45),due:isoDaysOffset(2),description:'客户提供订单号 A2026121809 和新地址，需要确认是否已出库；未出库则修改地址，已出库则联系快递拦截或改址。'},
       {id:'TK20261224003',title:'企业采购发票补开',customerId:'c4',type:'发票咨询',priority:'中',status:'待处理',assignee:'周宇',createdAt:isoMinutesAgo(290),due:isoDaysOffset(3),description:'客户需要补开增值税普通发票，需核对抬头、税号、接收邮箱和订单明细。'},
-      {id:'TK20261223014',title:'海外订单退款状态咨询',customerId:'c5',type:'退款售后',priority:'中',status:'处理中',assignee:'张三',createdAt:isoDaysOffset(1),due:isoDaysOffset(1),description:'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.'},
+      {id:'TK20261223014',title:'海外订单退款状态咨询',customerId:'c5',type:'退款售后',priority:'中',status:'处理中',assignee:'付沐源',createdAt:isoDaysOffset(1),due:isoDaysOffset(1),description:'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.'},
       {id:'TK20261223009',title:'智能音箱无法连接 Wi-Fi',customerId:'c6',type:'产品故障',priority:'低',status:'已解决',assignee:'周宇',createdAt:isoDaysOffset(1),due:isoDaysOffset(2),description:'引导恢复网络配置并使用 2.4G Wi-Fi，客户反馈已恢复。'},
       {id:'TK20261222006',title:'物流长时间未更新',customerId:'c3',type:'物流查询',priority:'中',status:'已关闭',assignee:'林晓',createdAt:isoDaysOffset(2),due:isoDaysOffset(0),description:'快递中转场积压，已联系物流催办，客户收到包裹后关闭工单。'}
     ],
@@ -109,11 +109,11 @@ function seedDB(){
       {id:'k6',title:'Refund timeline for international orders',category:'退款售后',language:'English',status:'草稿',views:18,updatedAt:isoDaysOffset(2),tags:['refund','international'],content:'After the returned item passes inspection, the refund is initiated within 1 to 3 business days. The final arrival time depends on the original payment method and issuing bank.'}
     ],
     logs:[
-      {id:'l1',time:isoMinutesAgo(12),operator:'张三',action:'登录系统',target:'客服工作台'},
+      {id:'l1',time:isoMinutesAgo(12),operator:'付沐源',action:'登录系统',target:'客服工作台'},
       {id:'l2',time:isoMinutesAgo(20),operator:'林晓',action:'创建工单',target:'TK20261224001'},
       {id:'l3',time:isoMinutesAgo(36),operator:'林晓',action:'回复会话',target:'Mr. Smith'},
       {id:'l4',time:isoMinutesAgo(170),operator:'周宇',action:'更新工单状态',target:'TK20261223009 → 已解决'},
-      {id:'l5',time:isoDaysOffset(1),operator:'张三',action:'发布知识文章',target:'蓝牙耳机频繁断连的排查步骤'}
+      {id:'l5',time:isoDaysOffset(1),operator:'付沐源',action:'发布知识文章',target:'蓝牙耳机频繁断连的排查步骤'}
     ]
   };
 }
@@ -130,7 +130,7 @@ if(db.profile){
     needMigrate = true;
   }
   if(db.profile.name === '陈远航'){
-    db.profile.name = '张三';
+    db.profile.name = '付沐源';
     needMigrate = true;
   }
 }
@@ -141,17 +141,53 @@ if(mainUser){
     needMigrate = true;
   }
   if(mainUser.name === '陈远航'){
-    mainUser.name = '张三';
+    mainUser.name = '付沐源';
     needMigrate = true;
   }
 }
 if(Array.isArray(db.tickets)){
-  db.tickets.forEach(t => { if(t.assignee === '陈远航'){ t.assignee = '张三'; needMigrate = true; } });
+  db.tickets.forEach(t => { if(t.assignee === '陈远航'){ t.assignee = '付沐源'; needMigrate = true; } });
 }
 if(Array.isArray(db.logs)){
-  db.logs.forEach(l => { if(l.operator === '陈远航'){ l.operator = '张三'; needMigrate = true; } });
+  db.logs.forEach(l => { if(l.operator === '陈远航'){ l.operator = '付沐源'; needMigrate = true; } });
 }
-if(needMigrate) localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+const renameOldAgentName = value => (value === '张三' || value === '陈远航') ? '付沐源' : value;
+if(db.profile && (db.profile.name === '张三' || db.profile.name === '陈远航')){
+  db.profile.name = '付沐源';
+  needMigrate = true;
+}
+if(Array.isArray(db.users)){
+  db.users.forEach(u => {
+    if(u.name === '张三' || u.name === '陈远航'){
+      u.name = '付沐源';
+      needMigrate = true;
+    }
+  });
+}
+['tickets', 'conversations'].forEach(key => {
+  if(Array.isArray(db[key])){
+    db[key].forEach(item => {
+      const nextName = renameOldAgentName(item.assignee);
+      if(nextName !== item.assignee){
+        item.assignee = nextName;
+        needMigrate = true;
+      }
+    });
+  }
+});
+if(Array.isArray(db.logs)){
+  db.logs.forEach(l => {
+    const nextName = renameOldAgentName(l.operator);
+    if(nextName !== l.operator){
+      l.operator = nextName;
+      needMigrate = true;
+    }
+  });
+}
+if(needMigrate){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  pushRemoteState();
+}
 function readRemoteState(){
   try{
     const xhr=new XMLHttpRequest();

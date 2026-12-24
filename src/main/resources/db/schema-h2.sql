@@ -73,4 +73,4 @@ CREATE TABLE IF NOT EXISTS operation_log (
 
 MERGE INTO app_user (id, account, name, password, role, department, status)
 KEY(account)
-VALUES ('u1', '241411040157', '张三', '123456', '超级管理员', '客服中心', '启用');
+VALUES ('u1', '241411040157', '付沐源', '123456', '超级管理员', '客服中心', '启用');

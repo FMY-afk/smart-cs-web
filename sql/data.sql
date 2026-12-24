@@ -1,7 +1,7 @@
 -- 客服工作台演示数据，可重复执行
 USE smart_cs;
 
-INSERT INTO app_user (id, account, name, password, role, department, status, created_at) VALUES ('u1', '241411040157', '张三', '123456', '超级管理员', '客服中心', '启用', '2026-09-25 21:47:07')
+INSERT INTO app_user (id, account, name, password, role, department, status, created_at) VALUES ('u1', '241411040157', '付沐源', '123456', '超级管理员', '客服中心', '启用', '2026-09-25 21:47:07')
 ON DUPLICATE KEY UPDATE account = VALUES(account), name = VALUES(name), password = VALUES(password), role = VALUES(role), department = VALUES(department), status = VALUES(status), created_at = VALUES(created_at);
 INSERT INTO app_user (id, account, name, password, role, department, status, created_at) VALUES ('u2', 'linxiao', '林晓', '123456', '客服主管', '客服中心', '启用', '2026-10-25 21:47:07')
 ON DUPLICATE KEY UPDATE account = VALUES(account), name = VALUES(name), password = VALUES(password), role = VALUES(role), department = VALUES(department), status = VALUES(status), created_at = VALUES(created_at);
@@ -38,7 +38,7 @@ INSERT INTO ticket (id, title, customer_id, type, priority, status, assignee, de
 ON DUPLICATE KEY UPDATE title = VALUES(title), customer_id = VALUES(customer_id), type = VALUES(type), priority = VALUES(priority), status = VALUES(status), assignee = VALUES(assignee), description = VALUES(description), created_at = VALUES(created_at), due = VALUES(due);
 INSERT INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) VALUES ('TK20261224003', '企业采购发票补开', 'c4', '发票咨询', '中', '待处理', '周宇', '客户需要补开增值税普通发票，需核对抬头、税号、接收邮箱和订单明细。', '2026-12-24 16:57:07', '2026-12-27 21:47:07')
 ON DUPLICATE KEY UPDATE title = VALUES(title), customer_id = VALUES(customer_id), type = VALUES(type), priority = VALUES(priority), status = VALUES(status), assignee = VALUES(assignee), description = VALUES(description), created_at = VALUES(created_at), due = VALUES(due);
-INSERT INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) VALUES ('TK20261223014', '海外订单退款状态咨询', 'c5', '退款售后', '中', '处理中', '张三', 'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.', '2026-12-25 21:47:07', '2026-12-25 21:47:07')
+INSERT INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) VALUES ('TK20261223014', '海外订单退款状态咨询', 'c5', '退款售后', '中', '处理中', '付沐源', 'Order UK-7781 refund is under warehouse inspection. Reply in English and explain estimated processing time.', '2026-12-25 21:47:07', '2026-12-25 21:47:07')
 ON DUPLICATE KEY UPDATE title = VALUES(title), customer_id = VALUES(customer_id), type = VALUES(type), priority = VALUES(priority), status = VALUES(status), assignee = VALUES(assignee), description = VALUES(description), created_at = VALUES(created_at), due = VALUES(due);
 INSERT INTO ticket (id, title, customer_id, type, priority, status, assignee, description, created_at, due) VALUES ('TK20261223009', '智能音箱无法连接 Wi-Fi', 'c6', '产品故障', '低', '已解决', '周宇', '引导恢复网络配置并使用 2.4G Wi-Fi，客户反馈已恢复。', '2026-12-25 21:47:07', '2026-12-26 21:47:07')
 ON DUPLICATE KEY UPDATE title = VALUES(title), customer_id = VALUES(customer_id), type = VALUES(type), priority = VALUES(priority), status = VALUES(status), assignee = VALUES(assignee), description = VALUES(description), created_at = VALUES(created_at), due = VALUES(due);
@@ -61,7 +61,7 @@ ON DUPLICATE KEY UPDATE title = VALUES(title), category = VALUES(category), lang
 INSERT INTO knowledge_article (id, title, category, language, status, tags, content, views, updated_at) VALUES ('k6', 'Refund timeline for international orders', '退款售后', 'English', '草稿', '["refund","international"]', 'After the returned item passes inspection, the refund is initiated within 1 to 3 business days. The final arrival time depends on the original payment method and issuing bank.', 18, '2026-12-26 21:47:07')
 ON DUPLICATE KEY UPDATE title = VALUES(title), category = VALUES(category), language = VALUES(language), status = VALUES(status), tags = VALUES(tags), content = VALUES(content), views = VALUES(views), updated_at = VALUES(updated_at);
 
-INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l1', '张三', '登录系统', '客服工作台', '2026-12-24 21:35:07')
+INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l1', '付沐源', '登录系统', '客服工作台', '2026-12-24 21:35:07')
 ON DUPLICATE KEY UPDATE operator = VALUES(operator), action = VALUES(action), target = VALUES(target), created_at = VALUES(created_at);
 INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l2', '林晓', '创建工单', 'TK20261224001', '2026-12-24 21:27:07')
 ON DUPLICATE KEY UPDATE operator = VALUES(operator), action = VALUES(action), target = VALUES(target), created_at = VALUES(created_at);
@@ -69,6 +69,6 @@ INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l3
 ON DUPLICATE KEY UPDATE operator = VALUES(operator), action = VALUES(action), target = VALUES(target), created_at = VALUES(created_at);
 INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l4', '周宇', '更新工单状态', 'TK20261223009 → 已解决', '2026-12-24 18:57:07')
 ON DUPLICATE KEY UPDATE operator = VALUES(operator), action = VALUES(action), target = VALUES(target), created_at = VALUES(created_at);
-INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l5', '张三', '发布知识文章', '蓝牙耳机频繁断连的排查步骤', '2026-12-25 21:47:07')
+INSERT INTO operation_log (id, operator, action, target, created_at) VALUES ('l5', '付沐源', '发布知识文章', '蓝牙耳机频繁断连的排查步骤', '2026-12-25 21:47:07')
 ON DUPLICATE KEY UPDATE operator = VALUES(operator), action = VALUES(action), target = VALUES(target), created_at = VALUES(created_at);
 
