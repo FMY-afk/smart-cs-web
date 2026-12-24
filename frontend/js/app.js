@@ -120,54 +120,37 @@ function seedDB(){
 
 let db = loadDB();
 let needMigrate = false;
+const previousProfileName = db.profile && db.profile.name;
 if(db.profile){
   if(Object.prototype.hasOwnProperty.call(db.profile,'dept')){
     delete db.profile.dept;
     needMigrate = true;
   }
-  if(db.profile.account === 'admin'){
+  if(db.profile.account === 'admin' || db.profile.account === '241411040157'){
     db.profile.account = '241411040157';
-    needMigrate = true;
+    if(db.profile.name !== '付沐源'){
+      db.profile.name = '付沐源';
+      needMigrate = true;
+    }
   }
-  if(db.profile.name === '陈远航'){
-    db.profile.name = '付沐源';
-    needMigrate = true;
-  }
-}
-const mainUser = db.users && db.users.find(u => u.id === 'u1');
-if(mainUser){
-  if(mainUser.account === 'admin'){
-    mainUser.account = '241411040157';
-    needMigrate = true;
-  }
-  if(mainUser.name === '陈远航'){
-    mainUser.name = '付沐源';
-    needMigrate = true;
-  }
-}
-if(Array.isArray(db.tickets)){
-  db.tickets.forEach(t => { if(t.assignee === '陈远航'){ t.assignee = '付沐源'; needMigrate = true; } });
-}
-if(Array.isArray(db.logs)){
-  db.logs.forEach(l => { if(l.operator === '陈远航'){ l.operator = '付沐源'; needMigrate = true; } });
-}
-const renameOldAgentName = value => (value === '张三' || value === '陈远航') ? '付沐源' : value;
-if(db.profile && (db.profile.name === '张三' || db.profile.name === '陈远航')){
-  db.profile.name = '付沐源';
-  needMigrate = true;
 }
 if(Array.isArray(db.users)){
   db.users.forEach(u => {
-    if(u.name === '张三' || u.name === '陈远航'){
-      u.name = '付沐源';
-      needMigrate = true;
+    if(u.id === 'u1' || u.account === '241411040157' || u.account === 'admin'){
+      u.account = '241411040157';
+      if(u.name !== '付沐源'){
+        u.name = '付沐源';
+        needMigrate = true;
+      }
     }
   });
 }
+const oldAgentNames = new Set(['张三', previousProfileName].filter(Boolean));
+const normalizeAgentName = value => oldAgentNames.has(value) ? '付沐源' : value;
 ['tickets', 'conversations'].forEach(key => {
   if(Array.isArray(db[key])){
     db[key].forEach(item => {
-      const nextName = renameOldAgentName(item.assignee);
+      const nextName = normalizeAgentName(item.assignee);
       if(nextName !== item.assignee){
         item.assignee = nextName;
         needMigrate = true;
@@ -177,7 +160,7 @@ if(Array.isArray(db.users)){
 });
 if(Array.isArray(db.logs)){
   db.logs.forEach(l => {
-    const nextName = renameOldAgentName(l.operator);
+    const nextName = normalizeAgentName(l.operator);
     if(nextName !== l.operator){
       l.operator = nextName;
       needMigrate = true;

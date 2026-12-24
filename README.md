@@ -6,7 +6,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 姓名 | 陈远航（界面演示姓名：付沐源） |
+| 姓名 | 付沐源 |
 | 学号 | 241411040157 |
 | 作品名称 | 多语言智能客服工作台 |
 | 申报轨道 | **轨道 B（AI 辅助开发）** |
@@ -98,7 +98,7 @@ smart-cs-web/
 - `logs`：登录、接入会话、工单变更、知识维护、客户维护和设置修改记录。
 - `profile`、`settings`：当前客服资料与接待偏好。
 
-离线模式下，数据通过 `loadDB()` 从 `localStorage["smart_cs_platform_v1"]` 读取，通过 `saveDB()` 写回。通过 `http://localhost:8080` 访问时，页面会先请求 `/api/state` 获取数据库状态；本地保存后使用防抖请求同步到后端。旧版本数据中如果存在 `admin`、`陈远航` 或已删除的部门字段，会在加载时执行轻量迁移。
+离线模式下，数据通过 `loadDB()` 从 `localStorage["smart_cs_platform_v1"]` 读取，通过 `saveDB()` 写回。通过 `http://localhost:8080` 访问时，页面会先请求 `/api/state` 获取数据库状态；本地保存后使用防抖请求同步到后端。旧版本数据中的 `admin` 账号、历史演示姓名或已删除的部门字段，会在加载时执行轻量迁移。
 
 ### 2. Hash 路由与页面渲染
 
@@ -263,7 +263,7 @@ $env:DB_PASSWORD = '你的MySQL密码'
 
 ## 六、相关功能截图
 
-以下截图来自当前前端页面的本地运行效果，访问地址为 `file:///D:/陈远航/smart-cs-web/frontend/index.html`。
+以下截图来自当前前端页面的本地运行效果，可通过 `start.bat` 启动后访问 `http://localhost:8080/`，或直接打开 `frontend/index.html`。
 
 **图 1　客服登录页**
 
