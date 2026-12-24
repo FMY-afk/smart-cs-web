@@ -1,9 +1,9 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $projectRoot
 
 $jbrPath = 'D:\java-24\IntelliJ IDEA Community Edition 2025.2.1\jbr'
-if ((-not $env:JAVA_HOME) -and (Test-Path -LiteralPath $jbrPath)) {
+if (Test-Path -LiteralPath (Join-Path $jbrPath 'bin\java.exe')) {
     $env:JAVA_HOME = $jbrPath
 }
 
