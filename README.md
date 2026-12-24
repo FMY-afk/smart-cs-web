@@ -51,7 +51,9 @@
 smart-cs-web/
 ├── docs/screenshots/                README 使用的真实页面截图
 ├── frontend/
-│   └── index.html                   前端单文件页面（HTML/CSS/JS）
+│   ├── index.html                   登录页与应用壳
+│   ├── css/app.css                  全部页面样式
+│   └── js/app.js                    路由、状态、业务渲染与交互逻辑
 ├── scripts/
 │   ├── open-page.ps1                仅打开静态页面
 │   └── start-dev.ps1                启动后端、轮询健康检查并打开浏览器
