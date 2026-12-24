@@ -12,7 +12,7 @@
 | 申报轨道 | **轨道 B（AI 辅助开发）** |
 | Git 仓库地址 | https://github.com/FMY-afk/smart-cs-web |
 
-系统面向中小团队客服坐席的日常工作场景：客户从网页、微信、邮件、小程序等渠道进入后，客服需要在同一个工作台内完成接入会话、查询知识、回复客户、创建工单、维护客户资料和跟进处理状态。当前版本优先实现完整前端业务闭环和本地数据持久化，不依赖后端服务即可演示。
+系统面向中小团队客服坐席的日常工作场景：客户从网页、微信、邮件、小程序等渠道进入后，客服需要在同一个工作台内完成接入会话、查询知识、回复客户、创建工单、维护客户资料和跟进处理状态。当前版本支持两种运行方式：只打开静态页面时使用浏览器本地存储；启动 Spring Boot 后，业务数据可通过 `/api/state` 保存到 H2 或 MySQL 数据库。
 
 ## 二、系统概述与创意亮点
 
@@ -32,42 +32,49 @@
 4. **知识库辅助回复**：支持按标题、标签、正文和语言进行本地加权匹配，客服可在会话页右侧查询统一回复口径。
 5. **客户资料连续沉淀**：客户列表、客户详情、关联会话和关联工单相互对应，避免每次处理问题都重新询问基础信息。
 6. **系统管理完整**：包含权限矩阵、账号管理、操作日志、个人资料和接待偏好；关键新增、编辑、删除和状态流转会写入本地日志。
-7. **零安装运行**：HTML、CSS 和 JavaScript 全部集中在 `frontend/index.html` 中，不需要安装 Node.js、JDK、MySQL 或 Maven，双击即可打开。
+7. **两种启动方式**：只看页面时可直接打开 `frontend/index.html`；需要数据库持久化时，双击 `start.bat` 启动 Spring Boot，默认使用 H2 文件数据库，不需要额外安装 MySQL。
 
-> 说明：当前版本的“自动回复”和“知识检索”是前端本地规则与示例数据实现，用于展示交互流程；尚未连接真实 ASR、大模型、Spring Boot 后端或数据库。
+> 说明：当前“自动回复”和“知识检索”仍是前端本地规则实现；后端已提供健康检查、登录校验和业务 JSON 状态持久化接口，后续可继续拆分为会话、工单、知识、客户等独立 REST 接口。
 
 ## 三、技术架构与目录结构
 
 | 层 | 技术 |
 | --- | --- |
-| 页面结构 | HTML5 |
-| 样式 | 原生 CSS3，CSS 变量、Grid/Flex 布局、表格、弹窗、标签和响应式宽度 |
-| 交互逻辑 | 原生 JavaScript（ES6+），Hash 路由、事件委托、模板字符串渲染 |
+| 前端 | HTML5、原生 CSS3、原生 JavaScript（ES6+），Hash 路由、事件委托、模板字符串渲染 |
 | 图表 | 手写 SVG 折线图与 CSS 条形图，未引入 ECharts 等外部依赖 |
-| 数据存储 | 浏览器 `localStorage` 保存业务数据，`sessionStorage` 保存登录状态 |
-| 启动方式 | Windows 批处理脚本或直接打开静态 HTML |
+| 后端 | Spring Boot 4.0、Spring MVC、MyBatis、Maven Wrapper |
+| 数据库 | 默认 H2 文件数据库（MySQL 兼容模式），另提供 MySQL 8 建表脚本和 `mysql` Profile |
+| 数据存储 | 离线模式使用 `localStorage`；后端模式通过 `/api/state` 写入数据库，登录态使用 `sessionStorage` |
+| 启动方式 | Windows `start.bat` 一键启动后端并打开浏览器，也可直接打开静态 HTML |
 
 ```text
 smart-cs-web/
-├── docs/
-│   └── screenshots/                 README 使用的真实页面截图
-│       ├── 01-login.png
-│       ├── 02-dashboard.png
-│       ├── 03-chat.png
-│       ├── 04-ticket.png
-│       ├── 05-knowledge.png
-│       ├── 06-customer.png
-│       └── 07-system.png
+├── docs/screenshots/                README 使用的真实页面截图
 ├── frontend/
-│   └── index.html                   系统主文件，包含全部 HTML/CSS/JS
+│   └── index.html                   前端单文件页面（HTML/CSS/JS）
 ├── scripts/
-│   └── open-page.ps1                PowerShell 打开页面脚本
-├── start.bat                        Windows 一键打开页面
-├── README.md                        代码说明文档
-└── 使用说明.md                       早期使用说明
+│   ├── open-page.ps1                仅打开静态页面
+│   └── start-dev.ps1                启动后端、轮询健康检查并打开浏览器
+├── src/main/java/com/example/smartcs/
+│   ├── common/Result.java           统一返回体
+│   ├── config/CorsConfig.java       跨域配置
+│   ├── controller/                  健康检查、登录、状态持久化接口
+│   ├── mapper/StateMapper.java      MyBatis 状态读写
+│   └── SmartCsApplication.java      Spring Boot 启动类
+├── src/main/resources/
+│   ├── application.properties       默认 H2 配置
+│   ├── application-mysql.yml        MySQL Profile
+│   └── db/
+│       ├── schema-h2.sql            H2 建表脚本
+│       └── schema-mysql.sql         MySQL 建表脚本
+├── pom.xml                          Maven 依赖与构建配置
+├── mvnw.cmd                         Windows Maven Wrapper
+├── start.bat                        Windows 一键启动
+├── README.md
+└── 使用说明.md
 ```
 
-当前仓库没有 `pom.xml`、`package.json`、`node_modules` 或后端源码。这样组织是为了保持纯前端版本轻量、易打开；后续如果增加 Spring Boot 或 Vue 工程，可以再扩展 `src/main`、`frontend` 子工程和构建脚本。
+当前前端仍为可直接运行的原生单文件版本；后端先提供统一 JSON 状态持久化和登录接口，后续可按业务模块继续拆分为独立 Controller、Service、Mapper 和 REST 接口。
 
 ## 四、核心代码与设计说明
 
@@ -83,7 +90,7 @@ smart-cs-web/
 - `logs`：登录、接入会话、工单变更、知识维护、客户维护和设置修改记录。
 - `profile`、`settings`：当前客服资料与接待偏好。
 
-数据通过 `loadDB()` 从 `localStorage["smart_cs_platform_v1"]` 读取，通过 `saveDB()` 写回。旧版本数据中如果存在 `admin`、`陈远航` 或已删除的部门字段，会在加载时执行轻量迁移。
+离线模式下，数据通过 `loadDB()` 从 `localStorage["smart_cs_platform_v1"]` 读取，通过 `saveDB()` 写回。通过 `http://localhost:8080` 访问时，页面会先请求 `/api/state` 获取数据库状态；本地保存后使用防抖请求同步到后端。旧版本数据中如果存在 `admin`、`陈远航` 或已删除的部门字段，会在加载时执行轻量迁移。
 
 ### 2. Hash 路由与页面渲染
 
@@ -147,64 +154,88 @@ smart-cs-web/
 显示姓名：张三
 ```
 
-登录成功后在 `sessionStorage["smart_cs_auth"]` 写入登录标记；“记住账号”只把账号保存到 `localStorage["smart_cs_remember_account"]`，不保存密码。账号管理中新增的人员资料暂不能作为登录账号，后续接入后端认证后可改为真实用户表和密码校验。
+通过后端地址访问时，登录会请求 `POST /api/auth/login`；直接以本地文件打开时保留前端校验，方便无后端预览。登录成功后在 `sessionStorage["smart_cs_auth"]` 写入登录标记，“记住账号”只保存账号，不保存密码。当前后端登录账号固定为 `241411040157 / 123456`，账号管理中的新增人员暂未接入独立密码表。
 
 ## 五、环境配置与运行指南
 
 ### 1. 运行环境
 
-当前版本只需要现代浏览器：
+后端模式需要：
 
-- Microsoft Edge 或 Google Chrome 较新版本；
-- 不需要 JDK、Maven、Node.js、npm、MySQL 或其他服务。
+- JDK 21 及以上；
+- Maven Wrapper 会自动下载 Maven，无需单独安装；
+- 默认使用 H2 文件数据库，无需安装 MySQL；
+- 浏览器建议使用 Edge 或 Chrome 较新版本。
 
-### 2. 快速打开
+如果只查看静态页面，不需要 JDK 和数据库，直接打开 `frontend/index.html` 即可。
 
-方式一：双击项目根目录的：
+### 2. 一键启动完整项目
+
+双击项目根目录的：
 
 ```text
 start.bat
 ```
 
-方式二：直接打开：
+脚本会自动使用本机 IDEA 自带的 JBR 21（如果存在），在独立窗口执行 `mvnw.cmd spring-boot:run`，等待 `http://127.0.0.1:8080/api/health` 就绪后打开：
+
+```text
+http://localhost:8080/
+```
+
+已验证接口：
+
+- `GET /api/health`：健康检查；
+- `POST /api/auth/login`：账号密码校验；
+- `GET /api/state`：读取业务 JSON 状态；
+- `PUT /api/state`：保存业务 JSON 状态。
+
+### 3. 手动启动
+
+```powershell
+$env:JAVA_HOME = '你的 JDK 21 目录'
+.\mvnw.cmd spring-boot:run
+```
+
+然后访问 `http://localhost:8080/`。
+
+只运行前端静态页面时，可执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\open-page.ps1
+```
+
+或直接打开：
 
 ```text
 frontend/index.html
 ```
 
-方式三：在浏览器地址栏访问：
+### 4. 切换到 MySQL
 
-```text
-file:///D:/陈远航/smart-cs-web/frontend/index.html
+先安装并启动 MySQL 8，然后执行：
+
+```bash
+mysql -uroot -p < src/main/resources/db/schema-mysql.sql
 ```
 
-如果移动了项目目录，使用方式二或在 IDEA 中重新打开 `frontend/index.html` 即可。
+使用 MySQL Profile 启动：
 
-### 3. 在 IntelliJ IDEA 中打开
-
-1. 打开 IntelliJ IDEA；
-2. 选择 `File → Open`；
-3. 选择 `D:\陈远航\smart-cs-web` 文件夹；
-4. 在左侧文件树展开 `frontend`；
-5. 双击 `index.html`，使用右上角浏览器图标或右键 `Open In → Browser` 打开。
-
-IDEA 在当前纯前端版本中只作为代码编辑器，不需要配置 JDK、Maven 或启动类。
-
-### 4. 数据重置
-
-业务数据保存在当前浏览器中。需要恢复初始示例数据时，在页面按 `F12` 打开控制台，在 `Console` 中执行：
-
-```javascript
-localStorage.clear();
-sessionStorage.clear();
-location.reload();
+```powershell
+$env:DB_USERNAME = 'root'
+$env:DB_PASSWORD = '你的MySQL密码'
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql
 ```
 
-该操作会清除当前浏览器保存的工单、会话、客户、知识和设置数据，且不能恢复。
+### 5. 数据存储与重置
 
-### 5. 后续对接后端的接口建议
+- 静态模式：数据保存在浏览器 `localStorage`。
+- 后端模式：前端启动时优先读取 `/api/state`，保存操作会防抖写入 H2 数据库文件 `data/smartcs.mv.db`。
+- 删除项目根目录的 `data/` 目录会清空后端状态；浏览器本地缓存可通过 `localStorage.clear(); sessionStorage.clear(); location.reload();` 清除。
 
-后续接入 Spring Boot、Node.js 等服务时，可将本地数据操作替换为以下 REST 接口：
+### 6. 后续拆分的业务接口
+
+当前 `/api/state` 用于快速完成整库持久化。后续可按模块拆分为：
 
 | 模块 | 建议接口 |
 | --- | --- |

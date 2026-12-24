@@ -439,6 +439,8 @@ table.data .actions{white-space:nowrap;text-align:right}
 const STORAGE_KEY = 'smart_cs_platform_v1';
 const AUTH_KEY = 'smart_cs_auth';
 const REMEMBER_KEY = 'smart_cs_remember_account';
+const API_BASE = location.protocol.startsWith('http') ? '' : 'http://127.0.0.1:8080';
+let remoteSaveTimer = null;
 const $ = (sel, root=document) => root.querySelector(sel);
 const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
 
@@ -586,14 +588,66 @@ if(Array.isArray(db.logs)){
   db.logs.forEach(l => { if(l.operator === '陈远航'){ l.operator = '张三'; needMigrate = true; } });
 }
 if(needMigrate) localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+function readRemoteState(){
+  try{
+    const xhr=new XMLHttpRequest();
+    xhr.open('GET',API_BASE+'/api/state',false);
+    xhr.timeout=1500;
+    xhr.send(null);
+    if(xhr.status>=200 && xhr.status<300){
+      const res=JSON.parse(xhr.responseText);
+      if(res && res.code===200 && res.data){
+        const data=typeof res.data==='string' ? JSON.parse(res.data) : res.data;
+        if(data.customers && data.tickets) return data;
+      }
+    }
+  }catch(e){ /* 后端未启动时继续使用浏览器本地数据 */ }
+  return null;
+}
+function pushRemoteState(){
+  if(!location.protocol.startsWith('http') && !API_BASE) return;
+  clearTimeout(remoteSaveTimer);
+  remoteSaveTimer=setTimeout(()=>{
+    fetch(API_BASE+'/api/state',{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(db)
+    }).catch(()=>{});
+  },500);
+}
+async function verifyLogin(account,password){
+  const localOk = account==='241411040157' && password==='123456';
+  if(!location.protocol.startsWith('http')) return localOk;
+  try{
+    const response=await fetch(API_BASE+'/api/auth/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({account,password})
+    });
+    const result=await response.json();
+    if(result && result.code===200) return true;
+    if(result) return false;
+    return localOk;
+  }catch(e){
+    return localOk;
+  }
+}
 function loadDB(){
+  const remote=readRemoteState();
+  if(remote){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+    return remote;
+  }
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
     if(raw){ const parsed=JSON.parse(raw); if(parsed.customers && parsed.tickets) return parsed; }
-  }catch(e){ console.warn('本地数据读取失败，使用演示数据',e); }
+  }catch(e){ console.warn('本地数据读取失败，使用初始数据',e); }
   return seedDB();
 }
-function saveDB(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+function saveDB(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  pushRemoteState();
+}
 function addLog(action,target){
   db.logs.unshift({id:uid('log'),time:new Date().toISOString(),operator:db.profile.name,action,target:target||'-'});
   if(db.logs.length>120) db.logs=db.logs.slice(0,120);
@@ -1661,14 +1715,16 @@ document.addEventListener('change',e=>{
     if(t){ const old=t.status; t.status=el.value; saveDB(); addLog('更新工单状态',`${t.id}：${old} → ${t.status}`); refreshSlot('ticket'); toast('工单状态已更新'); }
   }
 });
-document.addEventListener('submit',e=>{
+document.addEventListener('submit',async e=>{
   const form=e.target;
   if(form.id==='loginForm'){
     e.preventDefault();
     const data=Object.fromEntries(new FormData(form).entries());
     const err=$('#loginError');
     if(!data.username.trim()||!data.password.trim()){ err.textContent='请输入工号和密码'; return; }
-    if(data.username!=='241411040157'||data.password!=='123456'){ err.textContent='工号或密码不正确'; return; }
+    err.textContent='正在验证账号...';
+    const loginOk=await verifyLogin(data.username.trim(),data.password);
+    if(!loginOk){ err.textContent='工号或密码不正确'; return; }
     if(form.remember.checked) localStorage.setItem(REMEMBER_KEY,data.username.trim());
     else localStorage.removeItem(REMEMBER_KEY);
     err.textContent=''; sessionStorage.setItem(AUTH_KEY,'1'); location.hash='#/dashboard'; renderRoute(); toast('登录成功');
