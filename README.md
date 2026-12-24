@@ -57,17 +57,23 @@ smart-cs-web/
 ├── scripts/
 │   ├── open-page.ps1                仅打开静态页面
 │   └── start-dev.ps1                启动后端、轮询健康检查并打开浏览器
+├── sql/
+│   ├── schema.sql                   MySQL 建库建表脚本
+│   └── data.sql                     MySQL 演示数据
 ├── src/main/java/com/example/smartcs/
-│   ├── common/Result.java           统一返回体
+│   ├── common/                      统一返回体、全局异常处理
 │   ├── config/CorsConfig.java       跨域配置
-│   ├── controller/                  健康检查、登录、状态持久化接口
-│   ├── mapper/StateMapper.java      MyBatis 状态读写
+│   ├── controller/                  登录、健康检查、整库同步、工作台和各业务 CRUD
+│   ├── entity/                      Customer、Conversation、Ticket 等实体
+│   ├── mapper/                      MyBatis Mapper 接口
+│   ├── service/                     业务服务层
 │   └── SmartCsApplication.java      Spring Boot 启动类
 ├── src/main/resources/
 │   ├── application.properties       默认 H2 配置
 │   ├── application-mysql.yml        MySQL Profile
 │   └── db/
 │       ├── schema-h2.sql            H2 建表脚本
+│       ├── data-h2.sql              H2 演示数据
 │       └── schema-mysql.sql         MySQL 建表脚本
 ├── pom.xml                          Maven 依赖与构建配置
 ├── mvnw.cmd                         Windows Maven Wrapper
@@ -76,7 +82,7 @@ smart-cs-web/
 └── 使用说明.md
 ```
 
-当前前端仍为可直接运行的原生单文件版本；后端先提供统一 JSON 状态持久化和登录接口，后续可按业务模块继续拆分为独立 Controller、Service、Mapper 和 REST 接口。
+当前前端为可直接运行的原生 HTML/CSS/JS 版本。后端同时提供两套数据接口：`/api/state` 用于现有前端整库状态同步；客户、会话、工单、知识库、用户、日志和工作台已提供独立的 `Controller → Service → Mapper` CRUD 接口，并初始化演示数据，后续可逐模块把前端切换到这些接口。
 
 ## 四、核心代码与设计说明
 
@@ -189,8 +195,9 @@ http://localhost:8080/
 
 - `GET /api/health`：健康检查；
 - `POST /api/auth/login`：账号密码校验；
-- `GET /api/state`：读取业务 JSON 状态；
-- `PUT /api/state`：保存业务 JSON 状态。
+- `GET/PUT /api/state`：现有前端整库状态读取与保存；
+- `GET /api/dashboard/overview`：工作台数据库统计；
+- `/api/customers`、`/api/conversations`、`/api/tickets`、`/api/knowledge-articles`、`/api/users`、`/api/logs`：均支持列表、详情、新增、修改和删除。
 
 ### 3. 手动启动
 
@@ -215,11 +222,14 @@ frontend/index.html
 
 ### 4. 切换到 MySQL
 
-先安装并启动 MySQL 8，然后执行：
+先安装并启动 MySQL 8，然后执行项目根目录 `sql/` 下的脚本：
 
 ```bash
-mysql -uroot -p < src/main/resources/db/schema-mysql.sql
+mysql -uroot -p --default-character-set=utf8mb4 < sql/schema.sql
+mysql -uroot -p --default-character-set=utf8mb4 < sql/data.sql
 ```
+
+也可以使用 `src/main/resources/db/schema-mysql.sql`，内容与 `sql/schema.sql` 保持一致。
 
 使用 MySQL Profile 启动：
 
@@ -235,18 +245,21 @@ $env:DB_PASSWORD = '你的MySQL密码'
 - 后端模式：前端启动时优先读取 `/api/state`，保存操作会防抖写入 H2 数据库文件 `data/smartcs.mv.db`。
 - 删除项目根目录的 `data/` 目录会清空后端状态；浏览器本地缓存可通过 `localStorage.clear(); sessionStorage.clear(); location.reload();` 清除。
 
-### 6. 后续拆分的业务接口
+### 6. 已提供的业务接口与后续拆分
 
-当前 `/api/state` 用于快速完成整库持久化。后续可按模块拆分为：
+六个基础模块均已提供统一 REST CRUD：
 
-| 模块 | 建议接口 |
+| 模块 | 接口前缀 |
 | --- | --- |
-| 登录认证 | `POST /api/auth/login`、`POST /api/auth/logout`、`GET /api/auth/me` |
-| 会话接待 | `GET /api/conversations`、`GET /api/conversations/{id}`、`POST /api/conversations/{id}/messages`、`PATCH /api/conversations/{id}/status` |
-| 工单管理 | `GET /api/tickets`、`POST /api/tickets`、`PUT /api/tickets/{id}`、`DELETE /api/tickets/{id}`、`PATCH /api/tickets/{id}/status` |
-| 知识库 | `GET /api/knowledge`、`POST /api/knowledge`、`PUT /api/knowledge/{id}`、`DELETE /api/knowledge/{id}`、`GET /api/knowledge/search` |
-| 客户管理 | `GET /api/customers`、`POST /api/customers`、`PUT /api/customers/{id}`、`DELETE /api/customers/{id}` |
-| 系统管理 | `GET /api/users`、`POST /api/users`、`PUT /api/users/{id}`、`DELETE /api/users/{id}`、`GET /api/logs`、`PUT /api/settings` |
+| 客户管理 | `/api/customers` |
+| 会话接待 | `/api/conversations` |
+| 工单管理 | `/api/tickets` |
+| 知识库 | `/api/knowledge-articles` |
+| 坐席账号 | `/api/users` |
+| 操作日志 | `/api/logs` |
+| 工作台统计 | `/api/dashboard/overview` |
+
+每个前缀均支持 `GET /`、`GET /{id}`、`POST /`、`PUT /{id}`、`DELETE /{id}`。当前前端页面仍通过 `/api/state` 整库同步以保证复杂交互完整；下一步可把会话发消息、工单状态流转、知识检索等动作拆成专用接口，并让 `frontend/js/app.js` 按模块调用上述 REST API。
 
 ## 六、相关功能截图
 
